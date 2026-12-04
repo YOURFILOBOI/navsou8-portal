@@ -728,11 +728,12 @@ function checkAdminStatus() {
 }
 
 // ========== PAGE NAVIGATION ==========
+// ========== PAGE NAVIGATION ==========
 function showPage(pageName) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     const targetPage = document.getElementById('page-' + pageName);
     if (targetPage) targetPage.classList.add('active');
-    
+
     if (pageName === 'certs') {
         const user = getCurrentUser();
         const certUser = document.getElementById('certUsername');
@@ -747,17 +748,16 @@ function showPage(pageName) {
             if (accUser) accUser.textContent = user;
             if (accUser2) accUser2.textContent = user;
             if (accTitle) accTitle.textContent = user + "'s Profile";
-   
-   if (pageName === 'progress') loadUserProgress();
-
         }
     }
-    checkAdminStatus(
-        
-    );
+    if (pageName === 'progress') loadUserProgress();
+
+    checkAdminStatus();
+}
+
 
     
-}
+
 
 // ========== REGISTER ==========
 function attemptRegister() {
@@ -1050,10 +1050,11 @@ async function issueCertificate() {
 
 // ========== LOAD USER PROGRESS ON PROGRESS PAGE ==========
 async function loadUserProgress() {
-  const currentUser = localStorage.getItem('currentUser');
-  if (!currentUser) return;
+  const userStr = localStorage.getItem('currentUser');
+  if (!userStr) return;
   
-  const doc = await db.collection('userProgress').doc(currentUser).get();
+  const currentUser = JSON.parse(userStr).uid || JSON.parse(userStr);
+
   
   if (!doc.exists || !doc.data().progress) {
     const containers = ['user-basic-progress', 'user-tactical-progress', 'user-team-progress', 'user-advanced-progress'];
@@ -1118,6 +1119,17 @@ async function loadUserProgress() {
   });
 }
 
+// Auto-refresh progress when page becomes visible
+const progressObserver = new MutationObserver(() => {
+  const progressPage = document.getElementById('page-progress');
+  if (progressPage && progressPage.classList.contains('active')) {
+    loadUserProgress();
+  }
+});
+
+document.querySelectorAll('.page').forEach(page => {
+  progressObserver.observe(page, { attributes: true, attributeFilter: ['class'] });
+});
 
 
 </script>
