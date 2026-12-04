@@ -648,6 +648,24 @@
                         <li><span class="value-name">Teamwork —</span><span class="value-desc">Building trust, cooperation, and unity among all personnel.</span></li>
                         <li><span class="value-name">Commitment —</span><span class="value-desc">Upholding dedication to the unit, its objectives, and
 
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdhxIZPrS6FzJqMnoW4cloW5TbnGc82HA",
+    authDomain: "navsou8-portal.firebaseapp.com",
+    projectId: "navsou8-portal",
+    storageBucket: "navsou8-portal.firebasestorage.app",
+    messagingSenderId: "453159378326",
+    appId: "1:453159378326:web:8551260b9bc7fb8a7f11b7",
+    measurementId: "G-QZ1TNHDP04"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+</script>
+
+
     <script>
 
 // ========== ADMIN SETUP ==========
@@ -849,227 +867,257 @@ function closeDashboard() {
 }
 
 // ========== ADMIN DATA & FUNCTIONS ==========
-function getAllUserData() {
-    const data = localStorage.getItem('navsou8_userdata');
-    return data ? JSON.parse(data) : {};
+async function getAllUserData() {
+  const snapshot = await db.collection('userProgress').get();
+  const data = {};
+  snapshot.forEach(doc => {
+    data[doc.id] = doc.data();
+  });
+  return data;
 }
-function saveUserData(userData) {
-    localStorage.setItem('navsou8_userdata', JSON.stringify(userData));
+
+async function saveUserData(userData) {
+  const promises = Object.keys(userData).map(username => {
+    return db.collection('userProgress').doc(username).set(userData[username]);
+  });
+  await Promise.all(promises);
 }
 
 let selectedUser = null;
 
-function loadUserData() {
-    const username = document.getElementById('adminSearchUser').value.trim();
-    const result = document.getElementById('adminSearchResult');
-    selectedUser = username;
-    
-    if (!username) {
-        result.textContent = '❌ Please enter a username';
-        result.style.color = '#ff6b6b';
-        return;
-    }
-    
-    const accounts = getAllAccounts();
-    if (!accounts[username]) {
-        result.textContent = '⚠️ User not found in system';
-        result.style.color = '#facc15';
-        const progSec = document.getElementById('adminProgressSection');
-        const certSec = document.getElementById('adminCertSection');
-        if (progSec) progSec.style.display = 'none';
-        if (certSec) certSec.style.display = 'none';
-        return;
-    }
-    
-    result.textContent = '✅ User found: ' + username;
-    result.style.color = '#4ade80';
-    
-    const allData = getAllUserData();
-    if (!allData[username]) {
-        allData[username] = {
-            progress: {
-                basic: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' },
-                tactical: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' },
-                team: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' },
-                advanced: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' }
-            },
-            certificates: []
-        };
-        saveUserData(allData);
-    }
-    
+async function loadUserData() {
+  const username = document.getElementById('adminSearchUser').value.trim();
+  const result = document.getElementById('adminSearchResult');
+  selectedUser = username;
+  
+  if (!username) {
+    result.textContent = '❌ Please enter a username';
+    result.style.color = '#ff6b6b';
+    return;
+  }
+  
+  const accounts = getAllAccounts();
+  if (!accounts[username]) {
+    result.textContent = '⚠️ User not found in system';
+    result.style.color = '#facc15';
     const progSec = document.getElementById('adminProgressSection');
     const certSec = document.getElementById('adminCertSection');
-    const editUser = document.getElementById('editTargetUser');
-    const certUser = document.getElementById('certTargetUser');
-    
-    if (progSec) progSec.style.display = 'block';
-    if (certSec) certSec.style.display = 'block';
-    if (editUser) editUser.textContent = username;
-    if (certUser) certUser.textContent = username;
-    
-    const userData = allData[username];
-    
-    // Load Basic Training phases
-    if (document.getElementById('basic-phase1')) document.getElementById('basic-phase1').value = userData.progress.basic.phase1;
-    if (document.getElementById('basic-phase2')) document.getElementById('basic-phase2').value = userData.progress.basic.phase2;
-    if (document.getElementById('basic-phase3')) document.getElementById('basic-phase3').value = userData.progress.basic.phase3;
-    if (document.getElementById('basic-phase4')) document.getElementById('basic-phase4').value = userData.progress.basic.phase4;
-    
-    // Load Tactical Simulation phases
-    if (document.getElementById('tactical-phase1')) document.getElementById('tactical-phase1').value = userData.progress.tactical.phase1;
-    if (document.getElementById('tactical-phase2')) document.getElementById('tactical-phase2').value = userData.progress.tactical.phase2;
-    if (document.getElementById('tactical-phase3')) document.getElementById('tactical-phase3').value = userData.progress.tactical.phase3;
-    if (document.getElementById('tactical-phase4')) document.getElementById('tactical-phase4').value = userData.progress.tactical.phase4;
-    
-    // Load Team Operations phases
-    if (document.getElementById('team-phase1')) document.getElementById('team-phase1').value = userData.progress.team.phase1;
-    if (document.getElementById('team-phase2')) document.getElementById('team-phase2').value = userData.progress.team.phase2;
-    if (document.getElementById('team-phase3')) document.getElementById('team-phase3').value = userData.progress.team.phase3;
-    if (document.getElementById('team-phase4')) document.getElementById('team-phase4').value = userData.progress.team.phase4;
-    
-    // Load Advanced Drills phases
-    if (document.getElementById('advanced-phase1')) document.getElementById('advanced-phase1').value = userData.progress.advanced.phase1;
-    if (document.getElementById('advanced-phase2')) document.getElementById('advanced-phase2').value = userData.progress.advanced.phase2;
-    if (document.getElementById('advanced-phase3')) document.getElementById('advanced-phase3').value = userData.progress.advanced.phase3;
-    if (document.getElementById('advanced-phase4')) document.getElementById('advanced-phase4').value = userData.progress.advanced.phase4;
-}
-
-
-function saveProgress() {
-    if (!selectedUser) return;
-    const allData = getAllUserData();
-    if (!allData[selectedUser]) allData[selectedUser] = { progress: {}, certificates: [] };
-    
-    allData[selectedUser].progress = {
-        basic: {
-            phase1: document.getElementById('basic-phase1').value,
-            phase2: document.getElementById('basic-phase2').value,
-            phase3: document.getElementById('basic-phase3').value,
-            phase4: document.getElementById('basic-phase4').value
-        },
-        tactical: {
-            phase1: document.getElementById('tactical-phase1').value,
-            phase2: document.getElementById('tactical-phase2').value,
-            phase3: document.getElementById('tactical-phase3').value,
-            phase4: document.getElementById('tactical-phase4').value
-        },
-        team: {
-            phase1: document.getElementById('team-phase1').value,
-            phase2: document.getElementById('team-phase2').value,
-            phase3: document.getElementById('team-phase3').value,
-            phase4: document.getElementById('team-phase4').value
-        },
-        advanced: {
-            phase1: document.getElementById('advanced-phase1').value,
-            phase2: document.getElementById('advanced-phase2').value,
-            phase3: document.getElementById('advanced-phase3').value,
-            phase4: document.getElementById('advanced-phase4').value
-        }
+    if (progSec) progSec.style.display = 'none';
+    if (certSec) certSec.style.display = 'none';
+    return;
+  }
+  
+  result.textContent = '✅ User found: ' + username;
+  result.style.color = '#4ade80';
+  
+  const docRef = db.collection('userProgress').doc(username);
+  const doc = await docRef.get();
+  
+  let userData;
+  if (!doc.exists) {
+    userData = {
+      progress: {
+        basic: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' },
+        tactical: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' },
+        team: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' },
+        advanced: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' }
+      },
+      certificates: []
     };
-    
-    saveUserData(allData);
-    alert('✅ All progress saved for ' + selectedUser);
-}
-
-
-function issueCertificate() {
-    if (!selectedUser) return;
-    const name = document.getElementById('certName').value.trim();
-    const desc = document.getElementById('certDesc').value.trim();
-    const result = document.getElementById('certResult');
-    
-    if (!name) {
-        result.textContent = '❌ Please enter a certificate name';
-        return;
+    await docRef.set(userData);
+  } else {
+    userData = doc.data();
+    if (!userData.progress) {
+      userData.progress = {
+        basic: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' },
+        tactical: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' },
+        team: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' },
+        advanced: { phase1: 'Not Started', phase2: 'Not Started', phase3: 'Not Started', phase4: 'Not Started' }
+      };
     }
-    
-    const allData = getAllUserData();
-    if (!allData[selectedUser]) allData[selectedUser] = { progress: {}, certificates: [] };
-    allData[selectedUser].certificates.push({
-        name: name,
-        description: desc,
-        issuedDate: new Date().toLocaleDateString()
-    });
-    saveUserData(allData);
-    
-    result.textContent = '✅ Certificate issued to ' + selectedUser + '!';
-    document.getElementById('certName').value = '';
-    document.getElementById('certDesc').value = '';
-    setTimeout(() => { if (result) result.textContent = ''; }, 3000);
+    if (!userData.certificates) userData.certificates = [];
+  }
+  
+  const progSec = document.getElementById('adminProgressSection');
+  const certSec = document.getElementById('adminCertSection');
+  const editUser = document.getElementById('editTargetUser');
+  const certUser = document.getElementById('certTargetUser');
+  
+  if (progSec) progSec.style.display = 'block';
+  if (certSec) certSec.style.display = 'block';
+  if (editUser) editUser.textContent = username;
+  if (certUser) certUser.textContent = username;
+  
+  // Load Basic Training phases
+  if (document.getElementById('basic-phase1')) document.getElementById('basic-phase1').value = userData.progress.basic.phase1;
+  if (document.getElementById('basic-phase2')) document.getElementById('basic-phase2').value = userData.progress.basic.phase2;
+  if (document.getElementById('basic-phase3')) document.getElementById('basic-phase3').value = userData.progress.basic.phase3;
+  if (document.getElementById('basic-phase4')) document.getElementById('basic-phase4').value = userData.progress.basic.phase4;
+  
+  // Load Tactical Simulation phases
+  if (document.getElementById('tactical-phase1')) document.getElementById('tactical-phase1').value = userData.progress.tactical.phase1;
+  if (document.getElementById('tactical-phase2')) document.getElementById('tactical-phase2').value = userData.progress.tactical.phase2;
+  if (document.getElementById('tactical-phase3')) document.getElementById('tactical-phase3').value = userData.progress.tactical.phase3;
+  if (document.getElementById('tactical-phase4')) document.getElementById('tactical-phase4').value = userData.progress.tactical.phase4;
+  
+  // Load Team Operations phases
+  if (document.getElementById('team-phase1')) document.getElementById('team-phase1').value = userData.progress.team.phase1;
+  if (document.getElementById('team-phase2')) document.getElementById('team-phase2').value = userData.progress.team.phase2;
+  if (document.getElementById('team-phase3')) document.getElementById('team-phase3').value = userData.progress.team.phase3;
+  if (document.getElementById('team-phase4')) document.getElementById('team-phase4').value = userData.progress.team.phase4;
+  
+  // Load Advanced Drills phases
+  if (document.getElementById('advanced-phase1')) document.getElementById('advanced-phase1').value = userData.progress.advanced.phase1;
+  if (document.getElementById('advanced-phase2')) document.getElementById('advanced-phase2').value = userData.progress.advanced.phase2;
+  if (document.getElementById('advanced-phase3')) document.getElementById('advanced-phase3').value = userData.progress.advanced.phase3;
+  if (document.getElementById('advanced-phase4')) document.getElementById('advanced-phase4').value = userData.progress.advanced.phase4;
 }
+
+
+
+async function saveProgress() {
+  if (!selectedUser) return;
+  
+  const progressData = {
+    basic: {
+      phase1: document.getElementById('basic-phase1').value,
+      phase2: document.getElementById('basic-phase2').value,
+      phase3: document.getElementById('basic-phase3').value,
+      phase4: document.getElementById('basic-phase4').value
+    },
+    tactical: {
+      phase1: document.getElementById('tactical-phase1').value,
+      phase2: document.getElementById('tactical-phase2').value,
+      phase3: document.getElementById('tactical-phase3').value,
+      phase4: document.getElementById('tactical-phase4').value
+    },
+    team: {
+      phase1: document.getElementById('team-phase1').value,
+      phase2: document.getElementById('team-phase2').value,
+      phase3: document.getElementById('team-phase3').value,
+      phase4: document.getElementById('team-phase4').value
+    },
+    advanced: {
+      phase1: document.getElementById('advanced-phase1').value,
+      phase2: document.getElementById('advanced-phase2').value,
+      phase3: document.getElementById('advanced-phase3').value,
+      phase4: document.getElementById('advanced-phase4').value
+    }
+  };
+  
+  await db.collection('userProgress').doc(selectedUser).set(
+    { progress: progressData },
+    { merge: true }
+  );
+  
+  alert('✅ All progress saved for ' + selectedUser);
+}
+
+
+
+async function issueCertificate() {
+  if (!selectedUser) return;
+  const name = document.getElementById('certName').value.trim();
+  const desc = document.getElementById('certDesc').value.trim();
+  const result = document.getElementById('certResult');
+  
+  if (!name) {
+    result.textContent = '❌ Please enter a certificate name';
+    result.style.color = '#ff6b6b';
+    return;
+  }
+  
+  const docRef = db.collection('userProgress').doc(selectedUser);
+  const doc = await docRef.get();
+  const userData = doc.exists ? doc.data() : { certificates: [] };
+  if (!userData.certificates) userData.certificates = [];
+  
+  userData.certificates.push({
+    name: name,
+    description: desc,
+    issuedDate: new Date().toLocaleDateString()
+  });
+  
+  await docRef.set({ certificates: userData.certificates }, { merge: true });
+  
+  result.textContent = '✅ Certificate issued to ' + selectedUser + '!';
+  result.style.color = '#4ade80';
+  document.getElementById('certName').value = '';
+  document.getElementById('certDesc').value = '';
+  setTimeout(() => { if (result) result.textContent = ''; }, 3000);
+}
+
 
 // ========== LOAD USER PROGRESS ON PROGRESS PAGE ==========
-function loadUserProgress() {
-    const currentUser = getCurrentUser();
-    if (!currentUser) return;
-    
-    const allData = getAllUserData();
-    const userData = allData[currentUser];
-    
-    if (!userData || !userData.progress) {
-        // No progress data yet
-        const containers = ['user-basic-progress', 'user-tactical-progress', 'user-team-progress', 'user-advanced-progress'];
-        containers.forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.innerHTML = '<p style="color: #777; font-style: italic;">No progress recorded yet.</p>';
-        });
-        return;
-    }
-    
-    // Phase names — match exactly what shows up
-    const phaseLabels = {
-        basic: [
-            'Phase 1 — Indoctrination & Rules',
-            'Phase 2 — Basic Drills & Discipline',
-            'Phase 3 — Physical Conditioning',
-            'Phase 4 — Basic Assessment'
-        ],
-        tactical: [
-            'Phase 1 — Tactical Theory & Commands',
-            'Phase 2 — Individual Tactics',
-            'Phase 3 — Small Unit Drills',
-            'Phase 4 — Field Simulation Exercise'
-        ],
-        team: [
-            'Phase 1 — Roles & Responsibilities',
-            'Phase 2 — Coordination & Communication',
-            'Phase 3 — Maneuver & Support Drills',
-            'Phase 4 — Joint Mission Evaluation'
-        ],
-        advanced: [
-            'Phase 1 — Advanced Tactical Concepts',
-            'Phase 2 — Specialized Procedures',
-            'Phase 3 — Scenario-Based Operations',
-            'Phase 4 — Final Qualification'
-        ]
-    };
-    
-    // Build display HTML for each section
-    ['basic', 'tactical', 'team', 'advanced'].forEach(category => {
-        const container = document.getElementById(`user-${category}-progress`);
-        if (!container) return;
-        
-        const phases = userData.progress[category];
-        const labels = phaseLabels[category];
-        let html = '';
-        
-        for (let i = 1; i <= 4; i++) {
-            const status = phases[`phase${i}`] || 'Not Started';
-            let color = '#888';
-            if (status === 'Completed') color = '#4ade80';
-            else if (status === 'In Progress') color = '#facc15';
-            
-            html += `
-                <div style="display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid #2c3a22;">
-                    <span style="color: #ccc;">${labels[i-1]}</span>
-                    <span style="color: ${color}; font-weight: 500;">${status}</span>
-                </div>
-            `;
-        }
-        container.innerHTML = html;
+async function loadUserProgress() {
+  const currentUser = localStorage.getItem('currentUser');
+  if (!currentUser) return;
+  
+  const doc = await db.collection('userProgress').doc(currentUser).get();
+  
+  if (!doc.exists || !doc.data().progress) {
+    const containers = ['user-basic-progress', 'user-tactical-progress', 'user-team-progress', 'user-advanced-progress'];
+    containers.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = '<p style="color:#888;font-style:italic;">No progress recorded yet.</p>';
     });
+    return;
+  }
+  
+  const progress = doc.data().progress;
+  
+  const phaseLabels = {
+    basic: [
+      'Phase 1 — Indoctrination & Standards',
+      'Phase 2 — Individual Tactics',
+      'Phase 3 — Team Operations',
+      'Phase 4 — Mission Readiness'
+    ],
+    tactical: [
+      'Phase 1 — Weapons & Equipment',
+      'Phase 2 — Recon & Surveillance',
+      'Phase 3 — Maritime Operations',
+      'Phase 4 — Advanced Tactics'
+    ],
+    team: [
+      'Phase 1 — Bonding & Drills',
+      'Phase 2 — Small Unit Tactics',
+      'Phase 3 — Combined Operations',
+      'Phase 4 — Joint Mission Planning'
+    ],
+    advanced: [
+      'Phase 1 — Leadership Development',
+      'Phase 2 — Specialized Training',
+      'Phase 3 — Exercise Evaluation',
+      'Phase 4 — Qualification & Assessment'
+    ]
+  };
+  
+  ['basic', 'tactical', 'team', 'advanced'].forEach(category => {
+    const container = document.getElementById(`user-${category}-progress`);
+    if (!container) return;
+    
+    const phases = progress[category];
+    const labels = phaseLabels[category];
+    let html = '';
+    
+    for (let i = 1; i <= 4; i++) {
+      const status = phases[`phase${i}`] || 'Not Started';
+      let color = '#888';
+      if (status === 'In Progress') color = '#facc15';
+      if (status === 'Completed') color = '#4ade80';
+      
+      html += `
+        <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #2a4a35;">
+          <span>${labels[i-1]}</span>
+          <span style="color:${color};font-weight:bold;">${status}</span>
+        </div>
+      `;
+    }
+    container.innerHTML = html;
+  });
 }
+
 
 
 </script>
