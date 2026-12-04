@@ -346,7 +346,8 @@
                     <h3 style="color: #d4af37; margin-bottom: 1rem; font-size: 1.1rem;">🎖️ BASIC TRAINING</h3>
                     <div id="user-basic-progress" style="display: grid; gap: 0.7rem;">
                         <!-- Loaded automatically by script -->
-                        <p style="color: #888; font-style: italic;">Loading...</p>
+                       <p style="color: #888; font-style: italic;">Checking...</p>
+
                     </div>
                 </div>
 
@@ -354,7 +355,8 @@
                 <div style="margin-bottom: 1.5rem; padding: 1.2rem; background: rgba(0,0,0,0.3); border-radius: 8px; border-left: 3px solid #d4af37;">
                     <h3 style="color: #d4af37; margin-bottom: 1rem; font-size: 1.1rem;">🎯 TACTICAL SIMULATION</h3>
                     <div id="user-tactical-progress" style="display: grid; gap: 0.7rem;">
-                        <p style="color: #888; font-style: italic;">Loading...</p>
+                      <p style="color: #888; font-style: italic;">Checking...</p>
+
                     </div>
                 </div>
 
@@ -362,7 +364,8 @@
                 <div style="margin-bottom: 1.5rem; padding: 1.2rem; background: rgba(0,0,0,0.3); border-radius: 8px; border-left: 3px solid #d4af37;">
                     <h3 style="color: #d4af37; margin-bottom: 1rem; font-size: 1.1rem;">🤝 TEAM OPERATIONS</h3>
                     <div id="user-team-progress" style="display: grid; gap: 0.7rem;">
-                        <p style="color: #888; font-style: italic;">Loading...</p>
+                      <p style="color: #888; font-style: italic;">Checking...</p>
+
                     </div>
                 </div>
 
@@ -370,7 +373,8 @@
                 <div style="margin-bottom: 1.5rem; padding: 1.2rem; background: rgba(0,0,0,0.3); border-radius: 8px; border-left: 3px solid #d4af37;">
                     <h3 style="color: #d4af37; margin-bottom: 1rem; font-size: 1.1rem;">⚔️ ADVANCED DRILLS</h3>
                     <div id="user-advanced-progress" style="display: grid; gap: 0.7rem;">
-                        <p style="color: #888; font-style: italic;">Loading...</p>
+                        <p style="color: #888; font-style: italic;">Checking...</p>
+
                     </div>
                 </div>
             </main>
@@ -1066,7 +1070,7 @@ async function loadUserProgress() {
     });
 
     // Get user
-    const userStr = localStorage.getItem('currentUser');
+   const userStr = localStorage.getItem('navsou8_current_user');
     console.log("📦 Saved user data:", userStr);
     
     if (!userStr) {
@@ -1078,15 +1082,9 @@ async function loadUserProgress() {
         return;
     }
 
-    let userId;
-    try {
-        const parsed = JSON.parse(userStr);
-        userId = parsed.uid || parsed.id || parsed;
-        if (typeof userId === 'object') userId = JSON.stringify(userId);
-        console.log("🆔 Using user ID:", userId);
-    } catch (e) {
-        userId = userStr;
-        console.log("🆔 Using raw user string:", userId);
+   const userId = userStr;
+console.log("🟢 Using username:", userId);
+
     }
 
     // Try to get data from Firestore
